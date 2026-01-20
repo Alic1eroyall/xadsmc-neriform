@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>XadsMc Öneri Formu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0a3cff, #b30000);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+    }
+
+    .form-box {
+        background: rgba(0, 0, 0, 0.65);
+        padding: 30px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 520px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 28px;
+        color: #4da6ff;
+        text-shadow: 0 0 10px rgba(77,166,255,0.7);
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 80px;
+        resize: vertical;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    textarea:focus {
+        box-shadow: 0 0 0 2px #4da6ff;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4da6ff, #ff3333);
+        color: #fff;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 15px rgba(255,255,255,0.3);
+    }
+
+    .error {
+        display: none;
+        margin-bottom: 15px;
+        color: #ff4d4d;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .success {
+        display: none;
+        margin-top: 15px;
+        color: #4dff88;
+        font-weight: bold;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="form-box">
+    <h1>XadsMc Öneri Formu</h1>
+
+    <div class="error" id="error">⚠️ Lütfen tüm boş alanları doldur</div>
+
+    <label>Oyun İçi Adınız</label>
+    <textarea id="username" placeholder="Örn: Pandullah"></textarea>
+
+    <label>Bu öneriyi ne için yapmak istiyorsunuz?</label>
+    <textarea id="reason" placeholder="Örn: Towny Gelişimi, Sunucuyu Dengeleme..."></textarea>
+
+    <label>Öneriniz Nedir?</label>
+    <textarea id="suggestion" placeholder="Önerinizi detaylıca yazın"></textarea>
+
+    <button onclick="sendForm()">Formu Gönder</button>
+
+    <div class="success" id="success">✅ Öneri başarıyla gönderildi</div>
+</div>
+
+<script>
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1462735582512812224/dgS81VVtNbvJaZHBiOiQyXoaKRZg64M3ct_h1V-im0F5h_Q_VN2aCWGwD2z_ZQsIliFY";
+
+    function sendForm() {
+        const username = document.getElementById("username").value.trim();
+        const reason = document.getElementById("reason").value.trim();
+        const suggestion = document.getElementById("suggestion").value.trim();
+
+        const error = document.getElementById("error");
+        const success = document.getElementById("success");
+
+        error.style.display = "none";
+        success.style.display = "none";
+
+        if (!username || !reason || !suggestion) {
+            error.style.display = "block";
+            return;
+        }
+
+        const payload = {
+            embeds: [
+                {
+                    title: "📩 Yeni XadsMc Önerisi",
+                    color: 3447003,
+                    fields: [
+                        { name: "👤 Oyun İçi Ad", value: username },
+                        { name: "🎯 Amaç", value: reason },
+                        { name: "💡 Öneri", value: suggestion }
+                    ],
+                    footer: {
+                        text: "XadsMc Öneri Sistemi"
+                    },
+                    timestamp: new Date()
+                }
+            ]
+        };
+
+        fetch(WEBHOOK_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            success.style.display = "block";
+            document.getElementById("username").value = "";
+            document.getElementById("reason").value = "";
+            document.getElementById("suggestion").value = "";
+        })
+        .catch(() => {
+            error.innerText = "❌ Gönderilirken hata oluştu";
+            error.style.display = "block";
+        });
+    }
+</script>
+
+</body>
+</html>
